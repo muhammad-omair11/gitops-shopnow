@@ -14,7 +14,9 @@ spec:
   source:
     repoURL: https://github.com/muhammad-omair11/gitops-shopnow.git   # ← Replace
     targetRevision: main            # Branch to track
-    path: k8s                       # Folder inside repo containing all manifests
+    path: k8s       # Folder inside repo containing all manifests
+    directory:               # ← add this
+      recurse: true          # ← and this — scans ALL subdirectories
 
   # ── Destination: Your Kubeadm Cluster ──────────────────────────
   destination:
