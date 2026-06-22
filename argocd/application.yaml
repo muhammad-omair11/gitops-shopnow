@@ -1,0 +1,43 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: shopnow
+  namespace: argocd                 # ArgoCD always lives in argocd namespace
+  labels:
+    app.kubernetes.io/name: shopnow
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io    # Cleans up k8s resources on app delete
+spec:
+  project: default
+
+  # ── Source: Your GitHub Repo ────────────────────────────────────
+  source:
+    repoURL: https://github.com/muhammad-omair11/gitops-shopnow.git   # ← Replace
+    targetRevision: main            # Branch to track
+    path: k8s                       # Folder inside repo containing all manifests
+
+  # ── Destination: Your Kubeadm Cluster ──────────────────────────
+  destination:
+    server: https://kubernetes.default.svc      # Points to the local cluster
+    namespace: shopnow
+
+  # ── Sync Policy: Full GitOps Automation ────────────────────────
+  syncPolicy:
+    automated:
+      prune: true                   # Delete resources removed from Git
+      selfHeal: true                # Auto-fix manual changes made in cluster
+      allowEmpty: false
+    syncOptions:
+      - CreateNamespace=true        # Auto-create namespace if missing
+      - PrunePropagationPolicy=foreground
+      - PruneLast=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m
+
+  # ── Health Checks ───────────────────────────────────────────────
+  revisionHistoryLimit: 10
+

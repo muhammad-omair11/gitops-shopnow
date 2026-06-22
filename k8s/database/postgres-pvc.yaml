@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-pvc
+  namespace: shopnow
+  labels:
+    app: postgres
+    tier: database
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: openebs-hostpath   # Changed from 'standard' to your actual storage class
+  resources:
+    requests:
+      storage: 5Gi
+
+

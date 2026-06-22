@@ -1,0 +1,49 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: shopnow-project
+  namespace: argocd
+  labels:
+    app.kubernetes.io/name: shopnow
+spec:
+  description: ShopNow 3-Tier E-Commerce GitOps Project
+
+  # ── Allowed Source Repos ────────────────────────────────────────
+  sourceRepos:
+    - https://github.com/muhammad-omair11/gitops-shopnow.git  # ← Replace
+
+  # ── Allowed Destination Clusters & Namespaces ───────────────────
+  destinations:
+    - namespace: shopnow
+      server: https://kubernetes.default.svc
+    - namespace: argocd
+      server: https://kubernetes.default.svc
+
+  # ── Allowed Resource Types ──────────────────────────────────────
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+  namespaceResourceWhitelist:
+    - group: "apps"
+      kind: Deployment
+    - group: ""
+      kind: Service
+    - group: ""
+      kind: ConfigMap
+    - group: ""
+      kind: Secret
+    - group: ""
+      kind: PersistentVolumeClaim
+    - group: "networking.k8s.io"
+      kind: Ingress
+    - group: "autoscaling"
+      kind: HorizontalPodAutoscaler
+
+  # ── Roles ────────────────────────────────────────────────────────
+  roles:
+    - name: developer
+      description: Read-only access for developers
+      policies:
+        - p, proj:shopnow-project:developer, applications, get, shopnow/*, allow
+        - p, proj:shopnow-project:developer, applications, sync, shopnow/*, allow
+
